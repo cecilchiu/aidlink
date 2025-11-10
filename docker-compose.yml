@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: aidlink-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456 # 請替換成您的密碼
+      MYSQL_DATABASE: aidlink
+    volumes:
+      - ./aidlink/mysql-init/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306" # Expose MySQL port to the host
+    command:
+      [
+        "mysqld",
+        "--default-authentication-plugin=mysql_native_password",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--skip-character-set-client-handshake"
+      ]
+    networks:
+      - aidlink-net
+
+  redis:
+    image: redis:6.2-alpine
+    container_name: aidlink-redis
+    restart: always
+    networks:
+      - aidlink-net
+
+  backend:
+    build:
+      context: ./aidlink  # Dockerfile 所在的目錄
+    container_name: aidlink-backend
+    restart: always
+    depends_on:
+      - db
+      - redis
+    environment:
+      # 這裡需要根據您的 Java 應用程式設定來調整
+      # 讓您的應用程式可以連線到 db 和 redis 服務
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/aidlink?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=123456 # 請替換成您的密碼
+      - SPRING_DATA_REDIS_HOST=redis
+      - JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8
+      - SPRING_REDIS_PORT=6379
+    ports:
+      - "8080:8080" # 映射後端端口到主機，方便除錯
+    networks:
+      - aidlink-net
+
+  frontend:
+    build:
+      context: ./aidlink-frontend # Dockerfile 所在的目錄
+    container_name: aidlink-frontend
+    restart: always
+    ports:
+      - "80:80"   # 將 VM 的 80 port 映射到 Nginx 容器的 80 port
+      - "443:443" # 如果您未來要設定 SSL，也請映射 443
+    networks:
+      - aidlink-net
+
+networks:
+  aidlink-net:
+    driver: bridge
+
+volumes:
+  mysql-data:

@@ -1,0 +1,74 @@
+
+spring:
+  application:
+    name: aidlink
+  # ===============================
+  # = DATASOURCE SETTINGS
+  # ===============================
+  datasource:
+    url: jdbc:mysql://localhost:3306/aidlink?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8
+    username: root
+    password: 123456 # 請對應到您在 docker-compose.yml 中設定的密碼
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # HikariCP Connection Pool Settings
+    hikari:
+      # 一個連線在被驗證為有效之前的最大等待時間 (毫秒)
+      validation-timeout: 3000
+      # 定期檢查閒置連線是否仍然存活的時間間隔 (毫秒)
+      keepalive-time: 60000
+      # 一個連線在池中的最大生命週期 (毫秒)，有助於定期汰換舊連線
+      max-lifetime: 600000
+
+  # ===============================
+  # = REDIS SETTINGS
+  # ===============================
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # ===============================
+  # = JPA / HIBERNATE SETTINGS
+  # ===============================
+  jpa:
+    hibernate:
+      # update: 如果 Entity 和資料表結構不匹配，Hibernate 會嘗試更新資料表 (適合開發)
+      # validate: 驗證 Entity 和資料表結構是否匹配，如果不匹配則啟動失敗
+      # none: 不做任何事
+      ddl-auto: update
+    # 在 console 中顯示執行的 SQL 語法，方便除錯
+    show-sql: true
+    properties:
+      hibernate:
+        # 指定 MySQL 的方言 (dialect)，讓 Hibernate 產生對應的 SQL 語法
+        dialect: org.hibernate.dialect.MySQLDialect
+
+# ===============================
+# = VC TEMPLATE UIDs
+# ===============================
+vc-templates:
+  # 志工證 (我們之前用於註冊的 VC)
+  volunteer-card: "00000000_aidlink_volun_vc_1"
+  # 工作人員證 (用於後台登入的 VC)
+  worker-card: "00000000_aidlink_worker_test_1"
+
+# ===============================
+# = VP TEMPLATE REFs
+# ===============================
+vp-templates:
+  # 用於啟用新 Worker 時，要求對方出示「合格志工證」的驗證樣板
+  volunteer-verification: "00000000_aidlink_check_in_vp_1"
+  # 用於 Worker 登入時，要求對方出示「工作人員證」的驗證樣板
+  worker-verification: "00000000_aidlink_worker_test_1"
+  # (新) 用於啟用新 Worker 時，只要求姓名和電話的驗證樣板
+  worker-enrollment-verification: "00000000_aidlink_become_worker_vp_1"
+  # 用於志工獲取當前任務時，要求對方出示「志工證」的驗證樣板
+  current-mission-verification: "00000000_aidlink_get_current_mission_vp_1"
+
+# ===============================
+# = EXTERNAL API KEYS
+# ===============================
+sendgrid:
+  api:
+    key: "G.MCHf0X2KS9yt-7QVP_4XYg.HkwezJZuVgsKNqCWstj_pmePj8Yq9eb0hu1j7ndH │
+│        o5s"
